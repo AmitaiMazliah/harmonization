@@ -1,0 +1,95 @@
+version: 1
+disable_existing_loggers: false
+
+formatters:
+  simple:
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    datefmt: "%Y-%m-%d %H:%M:%S"
+
+  detailed:
+    format: "%(asctime)s - %(name)s - %(levelname)s - [%(threadName)s] - %(message)s"
+    datefmt: "%Y-%m-%d %H:%M:%S"
+
+filters:
+  context:
+    (): logger.ContextLogFilter
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: DEBUG
+    formatter: simple
+    filters: [context]
+    stream: ext://sys.stdout
+
+root:
+  level: INFO
+  handlers: [console]
+
+loggers:
+  DownloadService:
+    level: INFO
+    handlers: [console]
+    propagate: false
+
+  SFDriveService:
+    level: INFO
+    handlers: [console]
+    propagate: false
+
+  EkJobService:
+    level: INFO
+    handlers: [console]
+    propagate: false
+
+  S3Service:
+    level: INFO
+    handlers: [console]
+    propagate: false
+
+  HarmonizationProcessingStepsRunner:
+    level: INFO
+    handlers: [console]
+    propagate: false
+
+  StepsUtils:
+    level: INFO
+    handlers: [console]
+    propagate: false
+
+  # Suppress overly verbose external libraries
+  urllib3:
+    level: WARNING
+    handlers: [console]
+    propagate: false
+
+  boto3:
+    level: WARNING
+    handlers: [console]
+    propagate: false
+
+  botocore:
+    level: WARNING
+    handlers: [console]
+    propagate: false
+
+  grpc:
+    level: WARNING
+    handlers: [console]
+    propagate: false
+
+  # Keep uvicorn and docling loggers for compatibility
+  uvicorn:
+    level: INFO
+    handlers: [console]
+    propagate: false
+
+  uvicorn.access:
+    level: INFO
+    handlers: [console]
+    propagate: false
+
+  docling:
+    level: WARNING
+    handlers: [console]
+    propagate: false

@@ -1,0 +1,15 @@
+falcon:
+  substrate: local
+  environment: local
+
+temporal:
+  host: localhost
+  port: 7233
+  use_tls: false
+  namespace: ek-harmonization-service
+
+sfdrive:
+  hostname: localhost
+  port: 7022
+
+harmonization_internal_bucket: harmonization-local

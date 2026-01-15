@@ -1,0 +1,81 @@
+services:
+  localstack:
+    container_name: harmonization-localstack
+    image: localstack/localstack:latest
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - DEBUG=1
+      - DEFAULT_REGION=us-east-1
+    volumes:
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./scripts/init-localstack.sh:/etc/localstack/init/ready.d/init-localstack.sh
+
+  temporal-postgresql:
+    container_name: temporal-postgresql
+    image: docker.repo.local.sfdc.net/sfci/3pp/3pp/docker.io/postgres:14.8-alpine
+    environment:
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_USER: temporal
+    expose:
+      - 5432
+
+  temporal-elasticsearch:
+    container_name: temporal-elasticsearch
+    image: docker.repo.local.sfdc.net/sfci/3pp/3pp/docker.elastic.co/elasticsearch/elasticsearch:7.14.1
+    environment:
+      - cluster.routing.allocation.disk.threshold_enabled=true
+      - cluster.routing.allocation.disk.watermark.low=512mb
+      - cluster.routing.allocation.disk.watermark.high=256mb
+      - cluster.routing.allocation.disk.watermark.flood_stage=128mb
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m
+      - xpack.security.enabled=false
+    expose:
+      - 9200
+
+  temporal:
+    container_name: temporal
+    image: docker.repo.local.sfdc.net/sfci/3pp/3pp/temporal.io/auto-setup:1.27.0-amd64
+    depends_on:
+      - temporal-postgresql
+      - temporal-elasticsearch
+    environment:
+      - DEFAULT_NAMESPACE=ek-harmonization-service
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=temporal-postgresql
+      - ENABLE_ES=true
+      - ES_SEEDS=temporal-elasticsearch
+      - ES_VERSION=v7
+    ports:
+      - 7233:7233
+
+  temporal-admin-tools:
+    container_name: temporal-admin-tools
+    image: docker.repo.local.sfdc.net/sfci/3pp/3pp/temporal.io/admin-tools:1.27.0-amd64
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CLI_ADDRESS=temporal:7233
+    stdin_open: true
+    tty: true
+
+  temporal-ui:
+    container_name: temporal-ui
+    image: docker.repo.local.sfdc.net/sfci/3pp/3pp/temporal.io/ui:2.34.0-amd64
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    ports:
+      - 8233:8080
+
+volumes:
+  localstack_data:

@@ -1,0 +1,48 @@
+version: 1
+disable_existing_loggers: false
+
+formatters:
+  json:
+    class: logger.JSONFormatter
+
+filters:
+  context:
+    (): logger.ContextLogFilter
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: INFO
+    formatter: json
+    filters: [context]
+    stream: ext://sys.stdout
+
+loggers:
+  uvicorn:
+    level: INFO
+    handlers: [console]
+    propagate: false
+  uvicorn.access:
+    level: INFO
+    handlers: [console]
+    propagate: false
+  docling:
+    level: WARNING
+    handlers: [console]
+    propagate: false
+  boto:
+    level: WARNING
+    handlers: [console]
+    propagate: false
+  boto3:
+    level: WARNING
+    handlers: [console]
+    propagate: false
+  botocore:
+    level: WARNING
+    handlers: [console]
+    propagate: false
+
+root:
+  level: INFO
+  handlers: [console]
